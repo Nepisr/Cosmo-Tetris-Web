@@ -26,6 +26,7 @@ export default function MainMenu({ nickname, onPlay, onLeaderboard }: MainMenuPr
           >
             COSMO TETRIS
           </h1>
+          <p className="text-white/45 text-[10px] tracking-wide mb-1">by Andrei Nepomniashchii</p>
           <p className="text-white/40 text-xs tracking-wide">
             Welcome, <span className="text-purple-300/80" data-testid="text-nickname">{nickname}</span>
           </p>

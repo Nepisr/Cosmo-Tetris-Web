@@ -38,7 +38,7 @@ export default function SplashScreen({ onEnter }: SplashScreenProps) {
           >
             COSMO TETRIS
           </h1>
-          <p className="text-white/40 text-sm tracking-wide">A Cosmic Puzzle Experience</p>
+          <p className="text-white/45 text-xs tracking-wide">by Andrei Nepomniashchii</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
