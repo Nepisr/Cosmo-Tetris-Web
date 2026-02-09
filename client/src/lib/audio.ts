@@ -3,57 +3,81 @@ import * as Tone from "tone";
 let audioInitialized = false;
 let muted = false;
 
-let ambientSynth: Tone.FMSynth | null = null;
-let ambientLoop: Tone.Loop | null = null;
-let reverb: Tone.Reverb | null = null;
-let sfxSynth: Tone.Synth | null = null;
+let padSynth: Tone.PolySynth | null = null;
+let bassSynth: Tone.Synth | null = null;
+let sfxSynth: Tone.PolySynth | null = null;
 let noiseSynth: Tone.NoiseSynth | null = null;
+let ambientInterval: ReturnType<typeof setInterval> | null = null;
 
-const AMBIENT_NOTES = ["C2", "E2", "G2", "B2", "D3", "F#2", "A2"];
-let noteIndex = 0;
+const PAD_CHORDS = [
+  ["C3", "E3", "G3", "B3"],
+  ["A2", "C3", "E3", "G3"],
+  ["F2", "A2", "C3", "E3"],
+  ["G2", "B2", "D3", "F#3"],
+  ["D3", "F#3", "A3", "C4"],
+  ["E2", "G2", "B2", "D3"],
+];
+let chordIndex = 0;
+
+const BASS_NOTES = ["C2", "A1", "F1", "G1", "D2", "E1"];
 
 export async function initAudio(): Promise<void> {
   if (audioInitialized) return;
 
-  await Tone.start();
+  try {
+    await Tone.start();
 
-  reverb = new Tone.Reverb({ decay: 6, wet: 0.7 }).toDestination();
+    const reverb = new Tone.Reverb({ decay: 4, wet: 0.5 }).toDestination();
+    await reverb.ready;
 
-  ambientSynth = new Tone.FMSynth({
-    harmonicity: 2,
-    modulationIndex: 3,
-    oscillator: { type: "sine" },
-    modulation: { type: "triangle" },
-    envelope: { attack: 2, decay: 1, sustain: 0.6, release: 4 },
-    modulationEnvelope: { attack: 0.5, decay: 0.3, sustain: 0.8, release: 2 },
-    volume: -22,
-  }).connect(reverb);
+    const delay = new Tone.FeedbackDelay({ delayTime: "8n.", feedback: 0.2, wet: 0.15 }).connect(reverb);
 
-  sfxSynth = new Tone.Synth({
-    oscillator: { type: "triangle" },
-    envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.1 },
-    volume: -12,
-  }).toDestination();
+    padSynth = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "sine" },
+      envelope: { attack: 1.5, decay: 0.5, sustain: 0.8, release: 3 },
+      volume: -20,
+    }).connect(delay);
 
-  noiseSynth = new Tone.NoiseSynth({
-    noise: { type: "brown" },
-    envelope: { attack: 0.005, decay: 0.15, sustain: 0, release: 0.05 },
-    volume: -18,
-  }).toDestination();
+    bassSynth = new Tone.Synth({
+      oscillator: { type: "triangle" },
+      envelope: { attack: 0.8, decay: 0.3, sustain: 0.6, release: 2 },
+      volume: -26,
+    }).connect(reverb);
 
-  ambientLoop = new Tone.Loop((time) => {
-    if (ambientSynth && !muted) {
-      const note = AMBIENT_NOTES[noteIndex % AMBIENT_NOTES.length];
-      ambientSynth.triggerAttackRelease(note, "4n", time);
-      noteIndex++;
-    }
-  }, "2n");
+    sfxSynth = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "triangle" },
+      envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.15 },
+      volume: -10,
+    }).toDestination();
 
-  Tone.getTransport().bpm.value = 40;
-  ambientLoop.start(0);
-  Tone.getTransport().start();
+    noiseSynth = new Tone.NoiseSynth({
+      noise: { type: "brown" },
+      envelope: { attack: 0.005, decay: 0.15, sustain: 0, release: 0.05 },
+      volume: -16,
+    }).toDestination();
 
-  audioInitialized = true;
+    startAmbientLoop();
+
+    audioInitialized = true;
+  } catch (e) {
+    console.error("Audio init failed:", e);
+  }
+}
+
+function startAmbientLoop() {
+  if (ambientInterval) clearInterval(ambientInterval);
+
+  function playChord() {
+    if (muted || !padSynth || !bassSynth) return;
+    const chord = PAD_CHORDS[chordIndex % PAD_CHORDS.length];
+    const bass = BASS_NOTES[chordIndex % BASS_NOTES.length];
+    padSynth.triggerAttackRelease(chord, "2n");
+    bassSynth.triggerAttackRelease(bass, "2n");
+    chordIndex++;
+  }
+
+  playChord();
+  ambientInterval = setInterval(playChord, 3500);
 }
 
 export function playMove(): void {
