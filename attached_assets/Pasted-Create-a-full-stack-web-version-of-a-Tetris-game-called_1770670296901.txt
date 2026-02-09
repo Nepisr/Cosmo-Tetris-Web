@@ -1,0 +1,41 @@
+Create a full-stack web version of a Tetris game called "Cosmo Tetris" using React, Vite, Tailwind CSS, and Node.js.
+
+### Project Architecture
+- **Frontend:** React + TypeScript (Vite). Use HTML5 Canvas for the game board rendering to ensure 60 FPS performance.
+- **Backend:** Node.js (Express) with SQLite to store the Global Leaderboard (nickname, score, difficulty).
+- **Styling:** Tailwind CSS. Use a modern "Cosmic Glassmorphism" aesthetic.
+- **Audio:** **Tone.js** for all procedural audio generation (no external audio files).
+
+### 1. Game Mechanics & Difficulty (Renamed)
+Implement standard Tetris mechanics (rotation, collision, line clearing, ghost piece).
+Define three difficulty levels affecting gravity speed using "Medium" as the baseline (1.0x classic speed):
+- **Space Cadet** (Easy): 0.5x speed modifier.
+- **Ranger** (Medium/Standard): 1.0x speed modifier.
+- **Galaxy Commander** (Hard): 2.0x speed modifier.
+
+### 2. Visual Overhaul (Modern Space Theme)
+Aim for a polished, modern arcade UI instead of a retro flat look.
+- **Background:** A dynamic, deep space starfield (e.g., slowly moving stars or faint nebula particles using Canvas or CSS animations).
+- **Glassmorphism UI:** Use semi-transparent, blurred backgrounds (`backdrop-blur` in Tailwind) for containers (Menu, Scoreboard, Hold/Next queues) so the moving starfield is visible behind them. Add subtle glowing borders.
+- **Tetrominoes:** Give blocks a "Cyber/Neon" look with inner glows or gradients, rather than flat solid colors.
+- **VFX (Visual Effects):**
+  - **Line Clear:** Add a bright flash or glowing particle effect across the cleared row.
+  - **Hard Drop:** Add a subtle screen shake or a small particle burst where the piece lands.
+
+### 3. Procedural Audio System (Tone.js)
+Implement a procedural audio system using the **Tone.js** library to generate sound programmatically.
+- **Background Ambiance:** Create a generative, ambient space-synth pad loop (e.g., using FMSynth with slow attack/release and reverb) that plays globally across menus and gameplay.
+- **Synthesized SFX:** Program distinct sounds for events:
+  - *Piece Move/Rotate:* Short, quiet high-tech blips.
+  - *Hard Drop:* A quick, impactful low-frequency noise burst or thud.
+  - *Line Clear:* A satisfying, shimmering synth chord or ascending arpeggio.
+  - *Game Over:* A longer, descending synth crash effect.
+- **Controls:** Add a Mute toggle button in the UI. Note: Audio context must resume on the first user interaction.
+
+### 4. Application Flow & Features
+1.  **Splash/Login:** Input for Nickname (defaults to "Anonymous" if empty).
+2.  **Main Menu:** Styled "Glass" buttons for "Play Game", "Global Leaderboard".
+3.  **Difficulty Select:** Choose between Space Cadet, Ranger, or Galaxy Commander.
+4.  **Gameplay Screen:** Centered Canvas board. Sidebars for "Hold", "Next Piece", Score, Level, and Lines cleared.
+5.  **Game Over:** Display final score and buttons to Restart or view Leaderboard.
+6.  **Persistence:** The backend API (`/api/score` POST and `/api/leaderboard` GET) must correctly save and retrieve top scores from the SQLite database.
