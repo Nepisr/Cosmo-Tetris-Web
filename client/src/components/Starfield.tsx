@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 
 interface Star {
   x: number;
@@ -27,6 +27,8 @@ interface Planet {
   orbitCenterX: number;
   orbitCenterY: number;
   angle: number;
+  rotation: number;
+  rotationSpeed: number;
   glowColor: string;
   glowSize: number;
   spots?: { angle: number; size: number; color: string }[];
@@ -43,6 +45,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 60,
       orbitCenterX: w * 0.12, orbitCenterY: h * 0.2,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.002,
       glowColor: "rgba(160, 144, 128, 0.15)",
       glowSize: 12,
     },
@@ -55,6 +58,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 40,
       orbitCenterX: w * 0.88, orbitCenterY: h * 0.15,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.001,
       glowColor: "rgba(232, 200, 122, 0.2)",
       glowSize: 20,
     },
@@ -67,6 +71,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 50,
       orbitCenterX: w * 0.75, orbitCenterY: h * 0.75,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.003,
       glowColor: "rgba(74, 144, 217, 0.2)",
       glowSize: 22,
       spots: [
@@ -84,6 +89,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 35,
       orbitCenterX: w * 0.3, orbitCenterY: h * 0.85,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.0025,
       glowColor: "rgba(193, 68, 14, 0.15)",
       glowSize: 16,
     },
@@ -96,6 +102,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 70,
       orbitCenterX: w * 0.5, orbitCenterY: h * 0.4,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.004,
       glowColor: "rgba(196, 149, 106, 0.15)",
       glowSize: 40,
       spots: [
@@ -114,6 +121,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 55,
       orbitCenterX: w * 0.15, orbitCenterY: h * 0.55,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.0035,
       glowColor: "rgba(232, 213, 160, 0.12)",
       glowSize: 35,
     },
@@ -129,6 +137,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 45,
       orbitCenterX: w * 0.92, orbitCenterY: h * 0.5,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.0015,
       glowColor: "rgba(126, 200, 227, 0.15)",
       glowSize: 25,
     },
@@ -141,6 +150,7 @@ function createPlanets(w: number, h: number): Planet[] {
       orbitRadius: 40,
       orbitCenterX: w * 0.55, orbitCenterY: h * 0.9,
       angle: Math.random() * Math.PI * 2,
+      rotation: 0, rotationSpeed: 0.0012,
       glowColor: "rgba(59, 91, 219, 0.18)",
       glowSize: 24,
     },
@@ -151,20 +161,22 @@ function drawPlanet(ctx: CanvasRenderingContext2D, planet: Planet) {
   const { x, y, radius } = planet;
 
   ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(planet.rotation);
 
   ctx.shadowBlur = planet.glowSize;
   ctx.shadowColor = planet.glowColor;
 
   const grad = ctx.createRadialGradient(
-    x - radius * 0.3, y - radius * 0.3, radius * 0.1,
-    x, y, radius
+    -radius * 0.3, -radius * 0.3, radius * 0.1,
+    0, 0, radius
   );
   grad.addColorStop(0, planet.color2);
   grad.addColorStop(0.5, planet.color1);
   grad.addColorStop(1, planet.color3);
 
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.fillStyle = grad;
   ctx.fill();
 
@@ -172,8 +184,8 @@ function drawPlanet(ctx: CanvasRenderingContext2D, planet: Planet) {
 
   if (planet.spots) {
     for (const spot of planet.spots) {
-      const sx = x + Math.cos(spot.angle) * radius * 0.5;
-      const sy = y + Math.sin(spot.angle) * radius * 0.5;
+      const sx = Math.cos(spot.angle) * radius * 0.5;
+      const sy = Math.sin(spot.angle) * radius * 0.5;
       ctx.beginPath();
       ctx.arc(sx, sy, spot.size, 0, Math.PI * 2);
       ctx.fillStyle = spot.color;
@@ -182,17 +194,19 @@ function drawPlanet(ctx: CanvasRenderingContext2D, planet: Planet) {
   }
 
   const shading = ctx.createRadialGradient(
-    x - radius * 0.3, y - radius * 0.3, 0,
-    x + radius * 0.2, y + radius * 0.2, radius * 1.2
+    -radius * 0.3, -radius * 0.3, 0,
+    radius * 0.2, radius * 0.2, radius * 1.2
   );
   shading.addColorStop(0, "rgba(255, 255, 255, 0.12)");
   shading.addColorStop(0.4, "rgba(255, 255, 255, 0.03)");
   shading.addColorStop(0.7, "rgba(0, 0, 0, 0.1)");
   shading.addColorStop(1, "rgba(0, 0, 0, 0.3)");
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.fillStyle = shading;
   ctx.fill();
+
+  ctx.restore();
 
   if (planet.ringColor && planet.ringWidth && planet.ringTilt !== undefined) {
     ctx.save();
@@ -218,8 +232,15 @@ function drawPlanet(ctx: CanvasRenderingContext2D, planet: Planet) {
 
     ctx.restore();
   }
+}
 
-  ctx.restore();
+interface CssStar {
+  left: string;
+  top: string;
+  size: number;
+  duration: number;
+  delay: number;
+  color: string;
 }
 
 export default function Starfield() {
@@ -227,6 +248,19 @@ export default function Starfield() {
   const starsRef = useRef<Star[]>([]);
   const planetsRef = useRef<Planet[]>([]);
   const animRef = useRef<number>(0);
+
+  const cssStars = useMemo<CssStar[]>(() => {
+    return Array.from({ length: 30 }, () => ({
+      left: `${Math.random() * 100}%`,
+      top: `${Math.random() * 100}%`,
+      size: Math.random() * 3 + 1,
+      duration: Math.random() * 3 + 2,
+      delay: Math.random() * 5,
+      color: Math.random() > 0.6
+        ? `hsla(${220 + Math.random() * 60}, 80%, 85%, 0.9)`
+        : "rgba(255, 255, 255, 0.9)",
+    }));
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -278,7 +312,7 @@ export default function Starfield() {
           star.x = Math.random() * canvas.width;
         }
 
-        const twinkle = Math.sin(time * star.twinkleSpeed + star.twinklePhase) * 0.3 + 0.7;
+        const twinkle = Math.sin(time * star.twinkleSpeed + star.twinklePhase) * 0.4 + 0.6;
         const alpha = star.opacity * twinkle;
 
         ctx.beginPath();
@@ -300,6 +334,7 @@ export default function Starfield() {
 
       for (const planet of planetsRef.current) {
         planet.angle += planet.orbitSpeed;
+        planet.rotation += planet.rotationSpeed;
         planet.x = planet.orbitCenterX + Math.cos(planet.angle) * planet.orbitRadius;
         planet.y = planet.orbitCenterY + Math.sin(planet.angle) * planet.orbitRadius * 0.4;
         drawPlanet(ctx, planet);
@@ -317,10 +352,30 @@ export default function Starfield() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 w-full h-full pointer-events-none"
-      style={{ zIndex: 0 }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 w-full h-full pointer-events-none"
+        style={{ zIndex: 0 }}
+      />
+      <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
+        {cssStars.map((star, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full animate-twinkle"
+            style={{
+              left: star.left,
+              top: star.top,
+              width: star.size,
+              height: star.size,
+              backgroundColor: star.color,
+              boxShadow: `0 0 ${star.size * 3}px ${star.color}`,
+              "--twinkle-duration": `${star.duration}s`,
+              "--twinkle-delay": `${star.delay}s`,
+            } as React.CSSProperties}
+          />
+        ))}
+      </div>
+    </>
   );
 }

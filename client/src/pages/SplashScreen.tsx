@@ -27,7 +27,7 @@ export default function SplashScreen({ onEnter }: SplashScreenProps) {
             <Rocket className="w-8 h-8 text-purple-300" />
           </div>
           <h1
-            className="text-4xl font-bold tracking-wider mb-2"
+            className="text-4xl font-bold tracking-wider mb-2 font-orbitron animate-gradient-shift"
             style={{
               background: "linear-gradient(135deg, #c8b8ff, #80d0ff, #c8b8ff)",
               backgroundSize: "200% auto",

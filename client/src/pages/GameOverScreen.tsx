@@ -32,7 +32,7 @@ export default function GameOverScreen({
           >
             <Trophy className="w-7 h-7 text-orange-300" />
           </div>
-          <h2 className="text-2xl font-bold text-white/90 tracking-wider uppercase mb-1">
+          <h2 className="text-2xl font-bold text-white/90 tracking-wider uppercase mb-1 font-orbitron">
             Game Over
           </h2>
           <p className="text-white/35 text-xs">{DIFFICULTY_CONFIG[difficulty].label}</p>
@@ -41,19 +41,19 @@ export default function GameOverScreen({
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="text-center p-3 rounded-md" style={{ background: "rgba(255,255,255,0.04)" }}>
             <p className="text-[10px] text-white/40 uppercase tracking-wider">Score</p>
-            <p className="text-xl font-bold text-white/90 font-mono mt-1" data-testid="text-final-score">
+            <p className="text-xl font-bold text-white/90 font-jetbrains mt-1" data-testid="text-final-score">
               {score.toLocaleString()}
             </p>
           </div>
           <div className="text-center p-3 rounded-md" style={{ background: "rgba(255,255,255,0.04)" }}>
             <p className="text-[10px] text-white/40 uppercase tracking-wider">Level</p>
-            <p className="text-xl font-bold text-purple-300/90 font-mono mt-1" data-testid="text-final-level">
+            <p className="text-xl font-bold text-purple-300/90 font-jetbrains mt-1" data-testid="text-final-level">
               {level}
             </p>
           </div>
           <div className="text-center p-3 rounded-md" style={{ background: "rgba(255,255,255,0.04)" }}>
             <p className="text-[10px] text-white/40 uppercase tracking-wider">Lines</p>
-            <p className="text-xl font-bold text-cyan-300/90 font-mono mt-1" data-testid="text-final-lines">
+            <p className="text-xl font-bold text-cyan-300/90 font-jetbrains mt-1" data-testid="text-final-lines">
               {lines}
             </p>
           </div>

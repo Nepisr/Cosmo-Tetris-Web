@@ -16,7 +16,7 @@ export default function MainMenu({ nickname, onPlay, onLeaderboard }: MainMenuPr
       <GlassPanel glow className="w-full max-w-sm p-8">
         <div className="text-center mb-8">
           <h1
-            className="text-3xl font-bold tracking-wider mb-1"
+            className="text-3xl font-bold tracking-wider mb-1 font-orbitron animate-gradient-shift"
             style={{
               background: "linear-gradient(135deg, #c8b8ff, #80d0ff, #c8b8ff)",
               backgroundSize: "200% auto",

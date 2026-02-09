@@ -21,7 +21,7 @@ export default function LeaderboardScreen({ onBack }: LeaderboardScreenProps) {
       <GlassPanel glow className="w-full max-w-lg p-8">
         <div className="text-center mb-6">
           <Trophy className="w-8 h-8 text-yellow-400/80 mx-auto mb-2" />
-          <h2 className="text-xl font-bold text-white/90 tracking-wider uppercase">
+          <h2 className="text-xl font-bold text-white/90 tracking-wider uppercase font-orbitron">
             Global Leaderboard
           </h2>
         </div>
@@ -54,13 +54,13 @@ export default function LeaderboardScreen({ onBack }: LeaderboardScreenProps) {
                 }}
               >
                 <span
-                  className="text-xs font-bold font-mono"
+                  className="text-xs font-bold font-jetbrains"
                   style={{ color: index < 3 ? MEDAL_COLORS[index] : "rgba(255,255,255,0.3)" }}
                 >
                   {index + 1}
                 </span>
                 <span className="text-sm text-white/80 truncate">{entry.nickname}</span>
-                <span className="text-sm text-white/90 font-mono text-right font-semibold">
+                <span className="text-sm text-white/90 font-jetbrains text-right font-semibold">
                   {entry.score.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-white/30 text-right truncate">

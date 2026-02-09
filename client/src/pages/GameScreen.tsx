@@ -30,7 +30,7 @@ export default function GameScreen({ data, actions, difficulty, onGameOver }: Ga
       <div className="flex items-start gap-4 flex-wrap justify-center">
         <div className="flex flex-col gap-3 w-28">
           <GlassPanel className="p-3">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2 text-center">Hold</p>
+            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2 text-center font-orbitron">Hold</p>
             <div className="flex justify-center">
               <PiecePreview pieceKey={data.holdPiece} size={16} />
             </div>
@@ -38,7 +38,7 @@ export default function GameScreen({ data, actions, difficulty, onGameOver }: Ga
           </GlassPanel>
 
           <GlassPanel className="p-3">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1 text-center">
+            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1 text-center font-orbitron">
               {DIFFICULTY_CONFIG[difficulty].label}
             </p>
           </GlassPanel>
@@ -47,19 +47,19 @@ export default function GameScreen({ data, actions, difficulty, onGameOver }: Ga
             <div className="space-y-2">
               <div>
                 <p className="text-[10px] text-white/40 uppercase tracking-wider">Score</p>
-                <p className="text-lg font-bold text-white/90 font-mono" data-testid="text-score">
+                <p className="text-lg font-bold text-white/90 font-jetbrains" data-testid="text-score">
                   {data.score.toLocaleString()}
                 </p>
               </div>
               <div>
                 <p className="text-[10px] text-white/40 uppercase tracking-wider">Level</p>
-                <p className="text-lg font-bold text-purple-300/90 font-mono" data-testid="text-level">
+                <p className="text-lg font-bold text-purple-300/90 font-jetbrains" data-testid="text-level">
                   {data.level}
                 </p>
               </div>
               <div>
                 <p className="text-[10px] text-white/40 uppercase tracking-wider">Lines</p>
-                <p className="text-lg font-bold text-cyan-300/90 font-mono" data-testid="text-lines">
+                <p className="text-lg font-bold text-cyan-300/90 font-jetbrains" data-testid="text-lines">
                   {data.lines}
                 </p>
               </div>
@@ -71,7 +71,7 @@ export default function GameScreen({ data, actions, difficulty, onGameOver }: Ga
 
         <div className="flex flex-col gap-3 w-28">
           <GlassPanel className="p-3">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2 text-center">Next</p>
+            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2 text-center font-orbitron">Next</p>
             <div className="flex flex-col items-center gap-1">
               {data.nextPieces.slice(0, 3).map((key, i) => (
                 <div key={i} className={i > 0 ? "opacity-50" : ""}>
@@ -82,7 +82,7 @@ export default function GameScreen({ data, actions, difficulty, onGameOver }: Ga
           </GlassPanel>
 
           <GlassPanel className="p-3">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2 text-center">Controls</p>
+            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2 text-center font-orbitron">Controls</p>
             <div className="space-y-1 text-[9px] text-white/30">
               <div className="flex justify-between gap-1 flex-wrap">
                 <span>Move</span><span className="font-mono">&larr; &rarr;</span>

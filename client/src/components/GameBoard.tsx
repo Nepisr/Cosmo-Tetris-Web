@@ -19,7 +19,8 @@ function drawNeonBlock(
   y: number,
   size: number,
   color: string,
-  isGhost = false
+  isGhost = false,
+  isActive = false
 ) {
   const padding = 1;
   const bx = x * size + padding;
@@ -27,12 +28,31 @@ function drawNeonBlock(
   const bs = size - padding * 2;
 
   if (isGhost) {
-    ctx.strokeStyle = hexToRgba(color, 0.4);
+    ctx.save();
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = hexToRgba(color, 0.4);
+
+    ctx.strokeStyle = hexToRgba(color, 0.5);
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
     ctx.strokeRect(bx, by, bs, bs);
     ctx.setLineDash([]);
+
+    ctx.fillStyle = hexToRgba(color, 0.08);
+    ctx.fillRect(bx, by, bs, bs);
+
+    ctx.restore();
     return;
+  }
+
+  ctx.save();
+
+  if (isActive) {
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = hexToRgba(color, 0.8);
+  } else {
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = hexToRgba(color, 0.5);
   }
 
   const gradient = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
@@ -42,21 +62,26 @@ function drawNeonBlock(
   ctx.fillStyle = gradient;
   ctx.fillRect(bx, by, bs, bs);
 
-  ctx.shadowBlur = 8;
-  ctx.shadowColor = hexToRgba(color, 0.6);
-  ctx.fillRect(bx, by, bs, bs);
+  if (isActive) {
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = hexToRgba(color, 0.6);
+    ctx.fillRect(bx, by, bs, bs);
+  }
+
   ctx.shadowBlur = 0;
 
   const innerGrad = ctx.createLinearGradient(bx, by, bx, by + bs);
-  innerGrad.addColorStop(0, "rgba(255,255,255,0.25)");
+  innerGrad.addColorStop(0, "rgba(255,255,255,0.3)");
   innerGrad.addColorStop(0.3, "rgba(255,255,255,0.05)");
   innerGrad.addColorStop(1, "rgba(0,0,0,0.15)");
   ctx.fillStyle = innerGrad;
   ctx.fillRect(bx + 2, by + 2, bs - 4, bs - 4);
 
-  ctx.strokeStyle = hexToRgba(color, 0.3);
-  ctx.lineWidth = 0.5;
+  ctx.strokeStyle = hexToRgba(color, isActive ? 0.6 : 0.3);
+  ctx.lineWidth = isActive ? 1 : 0.5;
   ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
+
+  ctx.restore();
 }
 
 export default function GameBoard({ data }: GameBoardProps) {
@@ -132,7 +157,7 @@ export default function GameBoard({ data }: GameBoardProps) {
             const py = data.currentPosition.y + r;
             const px = data.currentPosition.x + c;
             if (py >= 0) {
-              drawNeonBlock(ctx, px, py, CELL_SIZE, data.currentPiece.color);
+              drawNeonBlock(ctx, px, py, CELL_SIZE, data.currentPiece.color, false, true);
             }
           }
         }
@@ -168,7 +193,7 @@ export default function GameBoard({ data }: GameBoardProps) {
       {data.gameState === "paused" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-md">
           <div className="text-center">
-            <p className="text-2xl font-bold text-white tracking-widest">PAUSED</p>
+            <p className="text-2xl font-bold text-white tracking-widest font-orbitron">PAUSED</p>
             <p className="text-sm text-white/50 mt-2">Press ESC to resume</p>
           </div>
         </div>
